@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文网文创作"
+  short_description: "批量拆书、比较多位作者的文笔与节奏，设计爽点、章末钩子并续写原创连载"
+  default_prompt: "使用 $webnovel-writer-zh 分析我的参考作品，分开整理文笔、对话、爽点、节奏和章节钩子，并给出适合我这本书的创作建议。"
