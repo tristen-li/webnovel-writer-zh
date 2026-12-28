@@ -1,31 +1,48 @@
 # 中文网文创作 · webnovel-writer-zh
 
-一个可在 Codex 中使用的中文小说写作 Skill。按书建立索引，比较同类场景的文笔，追踪读者期待怎样建立、延迟和兑现。也可以直接带着大纲写下一章。
+`webnovel-writer-zh` 是一款用于中文长篇小说分析与创作的 Codex Skill。你可以选取几部作品中的同类场景，比较作者怎样安排对白、控制叙事节奏，或追踪一个章末悬念隔了几章才揭晓。写自己的连载时，也可以直接提供大纲和前文，请 Codex 续写或审稿，无需先建库。
 
 ## 安装
 
-将 [skills/webnovel-writer-zh](skills/webnovel-writer-zh) 整个目录复制到 ~/.codex/skills/ 下，重新打开 Codex 会话。已有同名目录时先核对版本。批量建库需要 Python 3.10+，无额外运行依赖。
+下载或克隆仓库，将 [skills/webnovel-writer-zh](skills/webnovel-writer-zh) 整个文件夹复制到 `~/.codex/skills/` 下。如果已有同名目录，请先核对版本，避免覆盖本地修改。
+
+安装后，确认 `~/.codex/skills/webnovel-writer-zh/SKILL.md` 存在，然后新建一个 Codex 会话。批量建库需要 Python 3.10 或更高版本，脚本仅使用标准库。
 
 ## 可以直接这样说
 
-> $webnovel-writer-zh 给我指定的小说目录建库，先核对分章。每本从前中后各选一个连续场景，比较作者怎么写对话、压低期待和兑现爽点，标明抽样范围。
+**比较多部作品的写法**
 
-> $webnovel-writer-zh 接着上次进度分析下一批，记录哪些章末问题在次章就有回应，哪些跨了几章才兑现。
+> `$webnovel-writer-zh` 为我指定的小说目录建库，先核对分章结果。每本书从前、中、后期各选一个完整场景，比较作者如何用对白压低读者预期，又如何在后文兑现爽点。标明书名和抽样范围。
 
-> $webnovel-writer-zh 根据大纲续写这一章。叙述保持克制，借鉴 A 对话中的停顿和 B 揭晓信息的顺序，保留主角这次失败。只输出正文。
+**追踪章末悬念**
+
+> `$webnovel-writer-zh` 从上次保存的位置继续精读。对每个章末留下的问题，分别记下读者第一次得到线索和最终知道答案的章节。还没揭晓的单独列出。
+
+**按大纲续写**
+
+> `$webnovel-writer-zh` 根据大纲续写这一章。参考作品 A 在对白中安排停顿的方式，以及作品 B 揭示信息的顺序。叙述保持克制，主角这次仍然失败。只输出正文。
 
 ## 能力与边界
 
-[脚本](skills/webnovel-writer-zh/scripts/library.py) 支持 TXT、Markdown、中文标题识别、SQLite 本地存储、按书去重、长章切片、章末配对和批次进度。每个文件独立计书。标题规则是启发式的，检查分卷、前言、罕见章名和异常长章后再做比较。
+[本地脚本](skills/webnovel-writer-zh/scripts/library.py) 负责整理原文和记录进度。Codex 根据当前任务读取片段，分析写法或起草正文。**建库完成只表示原文已编入索引。** 要了解精读进度，请查看 `status` 返回的 `reviewed`（已保存笔记的片数）和 `parts`（总片数）。
 
-[本地操作手册](skills/webnovel-writer-zh/references/library.md) 列出命令、笔记格式和恢复方式。脚本只处理结构和统计；精读、归纳和写作由当前模型分批执行，消耗模型额度。没有常驻后台任务。数据库含全文，请放在仓库外。发送给模型的正文片段遵循所用客户端的数据设置。
+| 环节 | 处理方式 |
+| --- | --- |
+| 导入 | 递归读取 TXT 和 Markdown 文件，每个文件按一部作品处理。内容完全相同的文件只导入一次，修改后再导入会保留两个版本。 |
+| 分章 | 根据标题识别章节，长章分成多个片段。前言、分卷和特殊章名可能影响识别结果，建议先抽查各卷首尾和异常长章。 |
+| 章末对照 | 将章末与下一章开头配对，便于查找前后呼应的段落。判断悬念何时揭晓，还要查看后续正文。 |
+| 断点续读 | 精读笔记按批次存入 SQLite。下次使用同一数据库时，可从首个尚未保存笔记的片段继续。 |
 
-[分析方法与原创案例](skills/webnovel-writer-zh/references/craft.md) 覆盖文笔、角色声音、爽点、节奏与钩子。只迁移技法，保留自己故事的人物、世界和情节。
+精读、归纳和写作会使用当前模型的额度。脚本没有常驻后台任务，会话结束后不会自行继续分析。
+
+**数据库包含小说全文，请保存在仓库之外。** 脚本在本地运行。交给模型分析的片段会进入当前会话，适用所用客户端的数据设置。
+
+[本地操作手册](skills/webnovel-writer-zh/references/library.md) 列出了建库命令、笔记格式和恢复步骤。[分析方法与原创案例](skills/webnovel-writer-zh/references/craft.md) 介绍了如何比较遣词造句、区分角色口吻、分析爽点和章节钩子，以及如何借鉴写作技法，同时保留自己故事的人物、设定和情节。
 
 ## 测试
 
-在仓库根目录运行 `python -m unittest discover -s tests -v`。测试使用临时目录和自造文本。
+在仓库根目录运行 `python -m unittest discover -s tests -v`。测试使用临时目录和自拟文本，无需准备小说文件。
 
 ## 设计参考
 
-工作流参考 [distill-novels](https://github.com/mol632991-png/distill-novels) 的分书分析思路和 [renwei-style](https://github.com/MAXCUK/renwei/tree/main/skills/renwei-style) 的改稿对比方法。此仓库独立实现，不依赖这两个项目。
+按作品分别分析的思路参考了 [distill-novels](https://github.com/mol632991-png/distill-novels)，对照初稿与改稿的方法参考了 [renwei-style](https://github.com/MAXCUK/renwei/tree/main/skills/renwei-style)。本项目独立实现，运行时无需安装这两个项目。
